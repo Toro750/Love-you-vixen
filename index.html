@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Animated Lily — For You</title>
+<style>
+  :root{
+    --bg1: #fff9fb;
+    --bg2: #eef7ff;
+    --card: #ffffff;
+    --accent: #d85b8a;
+    --muted: #334;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg,var(--bg1),var(--bg2));
+    padding:20px;
+  }
+
+  .card{
+    width:min(720px,96vw);
+    max-width:540px;
+    background:var(--card);
+    border-radius:14px;
+    box-shadow:0 18px 40px rgba(20,20,40,0.08);
+    padding:22px;
+    text-align:center;
+  }
+
+  .svg-wrap{display:flex;justify-content:center;margin-bottom:12px}
+  svg{width:64vw;max-width:360px;height:auto;display:block}
+
+  h1{margin:6px 0 8px 0;font-size:20px;color:var(--accent);font-weight:700}
+  p{margin:8px 0;color:var(--muted);line-height:1.5;font-size:15px;text-align:left}
+
+  .actions{display:flex;gap:10px;justify-content:center;margin-top:14px}
+  button{
+    padding:10px 14px;border-radius:10px;border:0;font-weight:700;cursor:pointer;
+    box-shadow:0 8px 20px rgba(20,20,40,0.06);
+    background:linear-gradient(90deg,#ff88b0,#ff6b97);color:#fff;
+  }
+  button.secondary{background:linear-gradient(90deg,#7fb7ff,#66b2ff);color:#03335a}
+
+  /* Petal base styling */
+  .petal{
+    transform-origin: 120px 120px; /* center of svg */
+    transition: transform 700ms cubic-bezier(.2,.8,.2,1), opacity 500ms ease, filter 500ms ease;
+    will-change: transform, opacity;
+    opacity: 0;
+    filter: saturate(.8) blur(.6px);
+  }
+
+  /* Closed state: petals tucked in (scaled down and moved) */
+  .flower.closed .petal { opacity: 0; transform: translateY(12px) scale(.34) rotate(0deg); filter: saturate(.6) blur(1px); }
+
+  /* Open state: each petal goes to its final natural angle — we stagger via --i */
+  /* we use CSS var --delay (ms) per petal for stagger */
+  .flower.open .petal{
+    opacity:1;
+    filter: saturate(1) blur(0);
+    transform: translateY(0) scale(1) rotate(var(--rot));
+    transition-delay: calc(var(--i) * 140ms);
+  }
+
+  /* center bud visibility */
+  .center-bud{
+    transition: transform 700ms cubic-bezier(.2,.8,.2,1), opacity 500ms ease;
+    transform-origin: 120px 120px;
+  }
+  .flower.closed .center-bud{ opacity:1; transform: scale(1); }
+  .flower.open .center-bud{ opacity:0; transform: scale(.4); transition-delay:120ms; }
+
+  /* small responsive tweaks */
+  @media(min-width:720px){
+    svg{max-width:420px}
+    .card{padding:26px}
+  }
+</style>
+</head>
+<body>
+  <div class="card" role="main" aria-labelledby="title">
+    <div class="svg-wrap" aria-hidden="false">
+      <!-- SVG lily: viewBox centered at 0..240 for transform origin simplicity -->
+      <svg id="lilySVG" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated lily flower">
+        <defs>
+          <linearGradient id="petalA" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#fff7fb"/>
+            <stop offset="1" stop-color="#ffdbe9"/>
+          </linearGradient>
+          <linearGradient id="petalB" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#ffe9f2"/>
+            <stop offset="1" stop-color="#ffb6d6"/>
+          </linearGradient>
+          <linearGradient id="core" x1="0" x2="1">
+            <stop offset="0" stop-color="#ffd79a"/>
+            <stop offset="1" stop-color="#ffb36a"/>
+          </linearGradient>
+          <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="6" stdDeviation="10" flood-opacity="0.12"/>
+          </filter>
+        </defs>
+
+        <!-- subtle shadow under flower -->
+        <ellipse cx="120" cy="176" rx="60" ry="16" fill="rgba(0,0,0,0.06)"/>
+
+        <!-- The group with class 'flower' will toggle closed/open -->
+        <g id="flower" class="flower closed" filter="url(#soft)">
+          <!-- Petals: each has class petal and CSS var --i (stagger) and --rot (final rotation) -->
+          <!-- p1: outer right -->
+          <path class="petal p1" style="--i:0;--rot:22deg" d="M150,60 C198,18 210,66 180,110 C160,140 128,148 112,118 C98,92 130,82 150,60 Z" fill="url(#petalB)" stroke="#f2b8d2" stroke-width="0.6"/>
+          <!-- p2: inner right -->
+          <path class="petal p2" style="--i:1;--rot:8deg" d="M134,52 C172,18 186,48 158,90 C134,118 110,130 100,98 C92,76 114,64 134,52 Z" fill="url(#petalA)" stroke="#f7d5e6" stroke-width="0.6"/>
+          <!-- p3: top -->
+          <path class="petal p3" style="--i:2;--rot:-6deg" d="M120,24 C156,-6 200,10 164,60 C138,92 116,106 100,78 C86,56 104,36 120,24 Z" fill="url(#petalA)" stroke="#f7d5e6" stroke-width="0.6"/>
+          <!-- p4: inner left -->
+          <path class="petal p4" style="--i:3;--rot:-24deg" d="M106,46 C70,10 46,46 78,90 C102,120 124,128 136,100 C148,76 128,62 106,46 Z" fill="url(#petalB)" stroke="#f2b8d2" stroke-width="0.6"/>
+          <!-- p5: outer left -->
+          <path class="petal p5" style="--i:4;--rot:-40deg" d="M86,70 C44,34 18,64 34,108 C52,150 92,156 110,122 C124,96 104,86 86,70 Z" fill="url(#petalB)" stroke="#f0b5d0" stroke-width="0.6"/>
+          <!-- p6: outer right low -->
+          <path class="petal p6" style="--i:5;--rot:44deg" d="M164,78 C200,42 226,70 206,110 C188,150 148,156 130,122 C116,96 136,86 164,78 Z" fill="url(#petalA)" stroke="#f0b5d0" stroke-width="0.6"/>
+
+          <!-- center bud / pistil group -->
+          <g class="center-bud" transform="translate(120,112)">
+            <ellipse rx="10" ry="18" fill="url(#core)" />
+            <rect x="-2" y="-26" width="4" height="26" rx="1.5" fill="#ffc77a" transform="rotate(-6) translate(6,-2)"/>
+            <rect x="-2" y="-26" width="4" height="26" rx="1.5" fill="#ffc77a" transform="rotate(6) translate(-6,-2)"/>
+            <circle cx="6" cy="-28" r="3.2" fill="#8e582d"/>
+            <circle cx="-6" cy="-28" r="3.2" fill="#8e582d"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <h1 id="title">For you, my lily</h1>
+
+    <p>Just a small reminder — you are beautiful and you're making progress. Little steps matter, and you deserve to celebrate them.</p>
+
+    <div class="actions" role="group" aria-label="Actions">
+      <button id="openBtn">Open the flower</button>
+      <button class="secondary" id="appreciateBtn">Read appreciation</button>
+    </div>
+  </div>
+
+<script>
+  // Toggle open/close and staggered effect (JS keeps it reliable on all browsers)
+  const flower = document.getElementById('flower');
+  const openBtn = document.getElementById('openBtn');
+  const appreciateBtn = document.getElementById('appreciateBtn');
+
+  let opened = false;
+  openBtn.addEventListener('click', () => {
+    opened = !opened;
+    if (opened) {
+      // add class open, remove closed
+      flower.classList.remove('closed');
+      flower.classList.add('open');
+      openBtn.textContent = 'Close the flower';
+    } else {
+      flower.classList.remove('open');
+      flower.classList.add('closed');
+      openBtn.textContent = 'Open the flower';
+    }
+  });
+
+  // small toast for appreciation
+  function showToast(text) {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerText = text;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3800);
+  }
+
+  appreciateBtn.addEventListener('click', () => {
+    showToast('You are kind, beautiful and stronger than you think.');
+  });
+</script>
+</body>
+</html>
